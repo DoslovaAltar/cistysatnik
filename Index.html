@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#059669">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Čistý Šatník">
+    <title>Čistý Šatník – Evidence materiálů & polyesteru</title>
+    <!-- PWA Manifest (vložený přes Data URI pro snadné nasazení v jednom souboru) -->
+    <link id="pwa-manifest" rel="manifest" href='data:application/manifest+json,%7B%22name%22%3A%22%C4%8Cist%C3%BD%20%C5%A0atn%C3%ADk%22%2C%22short_name%22%3A%22%C4%8Cist%C3%BD%20%C5%A0atn%C3%ADk%22%2C%22description%22%3A%22Evidence%20materi%C3%A1l%C5%AF%2C%20polyesteru%20a%20organick%C3%A9%20bavlny%20v%20%C5%A1atn%C3%ADku.%22%2C%22start_url%22%3A%22.%22%2C%22scope%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%23059669%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2742%27%2520fill%3D%27%2523059669%27%2F%3E%253Cpath%2520d%3D%27M96%252044c-28%25200-48%252020-48%252048%25200%252026%252020%252046%252048%252046s48-20%252048-46c0-28-20-48-48-48zm0%252022c14%25200%252026%252012%252026%252026s-12%252026-26%252026-26-12-26-26%252012-26%252026-26z%27%2520fill%3D%27%2523ffffff%27%2F%3E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D'>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Cpath d='M32 15c-9.5 0-16 6.8-16 16 0 8.8 6.8 15.5 16 15.5s16-6.7 16-15.5c0-9.2-6.5-16-16-16zm0 7.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z' fill='%23ffffff'/%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            padding-bottom: env(safe-area-inset-bottom);
+            -webkit-tap-highlight-color: transparent;
+        }
+        header {
+            padding-top: env(safe-area-inset-top);
+        }
+        /* Vlastní styl posuvníků */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 10px;
+            border-radius: 999px;
+            outline: none;
+            touch-action: pan-x;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2.5px solid currentColor;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2.5px solid currentColor;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        /* Skrytí šipek u number inputů */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Horní lišta -->
+    <header class="bg-white/95 backdrop-blur-xs border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                        <i data-lucide="leaf" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight leading-tight truncate">Čistý Šatník</h1>
+                        <p class="text-[11px] sm:text-xs text-slate-500 truncate">Cesta k šatníku bez polyesteru</p>
+                    </div>
+                </div>
+
+                <!-- Mobilní primární akce přímo u hlavičky -->
+                <div class="flex sm:hidden items-center gap-1.5 shrink-0">
+                    <button id="mobile-install-btn" onclick="triggerInstallPrompt()" title="Nainstalovat aplikaci" class="inline-flex items-center justify-center w-10 h-10 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition">
+                        <i data-lucide="smartphone" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="openModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] rounded-xl shadow-sm transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Přidat</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Akční tlačítka (na mobilu přehledný vodorovný řádek, na desktopu vpravo) -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-0.5 sm:pb-0 no-scrollbar">
+                <!-- Generátor fitu bez polyesteru -->
+                <button onclick="openFitModal()" title="Sestavit outfit bez polyesteru" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200/80 rounded-xl transition shrink-0">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-teal-600"></i>
+                    <span>Fit bez PES</span>
+                </button>
+                <!-- Export / Import tlačítka -->
+                <button onclick="exportData()" title="Stáhnout zálohu (JSON)" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition shrink-0">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Zálohovat</span>
+                </button>
+                <label title="Obnovit ze zálohy (JSON)" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer shrink-0">
+                    <i data-lucide="upload" class="w-4 h-4"></i>
+                    <span>Obnovit</span>
+                    <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)">
+                </label>
+                <button onclick="openModal()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] rounded-xl shadow-sm transition shrink-0">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Přidat kus</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hlavní obsah -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-8 space-y-5 sm:space-y-6">
+
+        <!-- Dashboard - Klíčové statistiky -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- Karta 1: % kusů s polyesterem -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-1">
+                    <div>
+                        <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Kusy s polyesterem</p>
+                        <h2 id="stat-poly-items-pct" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1">0 %</h2>
+                    </div>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="alert-circle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 sm:mt-4">
+                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div id="bar-poly-items" class="bg-rose-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p id="stat-poly-items-sub" class="text-[11px] sm:text-xs text-slate-500 mt-2">0 z 0 aktivních kusů obsahuje PES</p>
+                </div>
+            </div>
+
+            <!-- Karta 2: Průměrný obsah polyesteru v 1 kusu -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-1">
+                    <div>
+                        <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Průměr PES v 1 kusu</p>
+                        <h2 id="stat-avg-poly" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0 %</h2>
+                    </div>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="pie-chart" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 sm:mt-4">
+                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div id="bar-avg-poly" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-500 mt-2">Cíl: postupně stlačit až na 0 %</p>
+                </div>
+            </div>
+
+            <!-- Karta 3: Organická bavlna -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-1">
+                    <div>
+                        <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Organická bavlna</p>
+                        <h2 id="stat-avg-org" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0 %</h2>
+                    </div>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="sprout" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 sm:mt-4">
+                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div id="bar-avg-org" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p id="stat-org-sub" class="text-[11px] sm:text-xs text-slate-500 mt-2">Průměrný podíl bio bavlny v šatníku</p>
+                </div>
+            </div>
+
+            <!-- Karta 4: Čisté kusy & Vyřazeno -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-1">
+                    <div>
+                        <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">100% bez polyesteru</p>
+                        <h2 id="stat-clean-count" class="text-2xl sm:text-3xl font-extrabold text-teal-700 mt-1">0 ks</h2>
+                    </div>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="shield-check" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 sm:mt-4 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 pt-2 border-t border-slate-100">
+                    <span>Aktivní: <strong id="stat-total-active" class="text-slate-700">0</strong> ks</span>
+                    <span>Vyřazeno: <strong id="stat-total-retired" class="text-slate-700">0</strong> ks</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Celkové složení šatníku (vizuální pruh) -->
+        <section class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 class="text-xs sm:text-sm font-semibold text-slate-800">Celkové materiálové složení aktivního šatníku</h3>
+                <span id="wardrobe-health-badge" class="text-[11px] sm:text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Zatím prázdný šatník</span>
+            </div>
+            <!-- Skládaný pruh -->
+            <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden flex">
+                <div id="comp-bar-org" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%" title="Organická bavlna"></div>
+                <div id="comp-bar-nat" class="bg-sky-400 h-full transition-all duration-500" style="width: 0%" title="Běžná bavlna / přírodní"></div>
+                <div id="comp-bar-oth" class="bg-slate-400 h-full transition-all duration-500" style="width: 0%" title="Ostatní syntetika"></div>
+                <div id="comp-bar-poly" class="bg-rose-500 h-full transition-all duration-500" style="width: 0%" title="Polyester"></div>
+            </div>
+            <!-- Legenda -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 mt-3 text-xs">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span class="text-slate-600">Organická bavlna: <strong id="legend-org" class="text-slate-900">0 %</strong></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-sky-400 shrink-0"></span>
+                    <span class="text-slate-600">Běžná bavlna / len / vlna: <strong id="legend-nat" class="text-slate-900">0 %</strong></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-slate-400 shrink-0"></span>
+                    <span class="text-slate-600">Ostatní (elastan, nylon): <strong id="legend-oth" class="text-slate-900">0 %</strong></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-rose-500 shrink-0"></span>
+                    <span class="text-slate-600">Polyester: <strong id="legend-poly" class="text-rose-600">0 %</strong></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ovládací panel: Záložky, vyhledávání, filtry, řazení -->
+        <section class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5 sm:space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+                <!-- Záložky Aktivní vs Vyřazené -->
+                <div class="grid grid-cols-2 sm:inline-flex p-1 bg-slate-100 rounded-xl w-full sm:w-auto self-start">
+                    <button id="tab-active" onclick="setStatusFilter('active')" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">
+                        Aktivní šatník (<span id="count-tab-active">0</span>)
+                    </button>
+                    <button id="tab-retired" onclick="setStatusFilter('retired')" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition">
+                        Vyřazené (<span id="count-tab-retired">0</span>)
+                    </button>
+                </div>
+
+                <!-- Vyhledávání a řazení -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+                    <div class="relative flex-1 sm:w-64">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-input" oninput="renderItems()" placeholder="Hledat kus, značku, poznámku..." class="w-full pl-9 pr-3 py-2.5 sm:py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                    </div>
+
+                    <select id="sort-select" onchange="renderItems()" class="px-3 py-2.5 sm:py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="poly-desc">Nejvíce polyesteru ↓</option>
+                        <option value="poly-asc">Nejméně polyesteru ↑</option>
+                        <option value="org-desc">Nejvíce bio bavlny ↓</option>
+                        <option value="newest">Nejnověji přidané</option>
+                        <option value="name-asc">Podle názvu (A–Z)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Rychlé filtry podle kategorie, značky a složení -->
+            <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
+                <span class="text-xs font-medium text-slate-400 mr-0.5 w-full sm:w-auto">Filtr:</span>
+                <select id="category-filter" onchange="renderItems()" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="all">Všechny kategorie</option>
+                    <option value="Trička a topy">Trička a topy</option>
+                    <option value="Mikiny a svetry">Mikiny a svetry</option>
+                    <option value="Kalhoty a džíny">Kalhoty a džíny</option>
+                    <option value="Bundy a kabáty">Bundy a kabáty</option>
+                    <option value="Saka a obleky">Saka a obleky</option>
+                    <option value="Košile a halenky">Košile a halenky</option>
+                    <option value="Šaty a sukně">Šaty a sukně</option>
+                    <option value="Spodní prádlo a ponožky">Spodní prádlo a ponožky</option>
+                    <option value="Pyžama a domácí oblečení">Pyžama a domácí oblečení</option>
+                    <option value="Sportovní oblečení">Sportovní oblečení</option>
+                    <option value="Ostatní">Ostatní</option>
+                </select>
+
+                <!-- Filtr podle firmy / značky -->
+                <select id="brand-filter" onchange="renderItems()" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="all">Všechny značky (0)</option>
+                </select>
+
+                <button onclick="toggleQuickFilter('hasPoly')" id="qf-hasPoly" class="px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+                    🔴 Obsahuje polyester
+                </button>
+                <button onclick="toggleQuickFilter('noPoly')" id="qf-noPoly" class="px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+                    🛡️ 0 % polyesteru
+                </button>
+                <button onclick="toggleQuickFilter('hasOrg')" id="qf-hasOrg" class="px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+                    🌿 Obsahuje bio bavlnu
+                </button>
+            </div>
+        </section>
+
+        <!-- Seznam oblečení -->
+        <section id="items-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+            <!-- Položky se vykreslí dynamicky pomocí JS -->
+        </section>
+
+        <!-- Prázdný stav -->
+        <div id="empty-state" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 sm:p-10 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="shirt" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-semibold text-slate-800">Žádné oblečení k zobrazení</h3>
+            <p id="empty-state-text" class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Začni tím, že přidáš první kousek ze svého šatníku a zkontroluješ jeho štítek se složením.</p>
+            <button onclick="openModal()" class="mt-4 inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Přidat první kus
+            </button>
+        </div>
+    </main>
+
+    <!-- Patička -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2.5 border-t border-slate-200/60 mt-8">
+        <span>Data se ukládají automaticky přímo ve tvém prohlížeči.</span>
+        <div class="flex flex-wrap items-center justify-center gap-4">
+            <button onclick="triggerInstallPrompt()" class="text-slate-400 hover:text-slate-600 underline transition">Nainstalovat v Chromu</button>
+            <button onclick="openTutorialModal()" class="text-slate-400 hover:text-slate-600 underline transition">Spustit průvodce</button>
+            <button onclick="resetDemoData()" class="text-slate-400 hover:text-slate-600 underline transition">Nahrát ukázková data</button>
+        </div>
+    </footer>
+
+    <!-- Modální okno: Přidat / Upravit kus oblečení -->
+    <div id="item-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92vh] flex flex-col">
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h2 id="modal-title" class="text-base sm:text-lg font-bold text-slate-900">Přidat kus oblečení</h2>
+                <button onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="item-form" onsubmit="saveItem(event)" class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+                <input type="hidden" id="item-id">
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Název kusu oblečení *</label>
+                    <input type="text" id="item-name" required placeholder="např. Černá mikina s kapucí, Modré džíny..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategorie</label>
+                        <select id="item-category" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                            <option value="Trička a topy">Trička a topy</option>
+                            <option value="Mikiny a svetry">Mikiny a svetry</option>
+                            <option value="Kalhoty a džíny">Kalhoty a džíny</option>
+                            <option value="Bundy a kabáty">Bundy a kabáty</option>
+                            <option value="Saka a obleky">Saka a obleky</option>
+                            <option value="Košile a halenky">Košile a halenky</option>
+                            <option value="Šaty a sukně">Šaty a sukně</option>
+                            <option value="Spodní prádlo a ponožky">Spodní prádlo a ponožky</option>
+                            <option value="Pyžama a domácí oblečení">Pyžama a domácí oblečení</option>
+                            <option value="Sportovní oblečení">Sportovní oblečení</option>
+                            <option value="Ostatní">Ostatní</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Značka / Firma (volitelné)</label>
+                        <input type="text" id="item-brand" list="brands-datalist" placeholder="např. Patagonia, Blažek..." autocomplete="off" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                        <datalist id="brands-datalist"></datalist>
+                    </div>
+                </div>
+
+                <!-- Složení materiálu (musí dát 100 %) -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Složení ze štítku</span>
+                        <span id="sum-indicator" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Součet: 100 %</span>
+                    </div>
+
+                    <!-- Rychlé předvolby -->
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="applyPreset(0, 100, 0, 0)" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-800 font-medium transition">100% Bio bavlna</button>
+                        <button type="button" onclick="applyPreset(0, 0, 100, 0)" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-sky-100/80 hover:bg-sky-200/80 text-sky-800 font-medium transition">100% Bavlna</button>
+                        <button type="button" onclick="applyPreset(20, 80, 0, 0)" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-amber-100/80 hover:bg-amber-200/80 text-amber-800 font-medium transition">80% Bio / 20% PES</button>
+                        <button type="button" onclick="applyPreset(100, 0, 0, 0)" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-rose-100/80 hover:bg-rose-200/80 text-rose-800 font-medium transition">100% Polyester</button>
+                    </div>
+
+                    <!-- 1. Polyester -->
+                    <div>
+                        <div class="flex justify-between text-xs font-medium mb-1">
+                            <span class="text-rose-700 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Polyester</span>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num-poly" min="0" max="100" value="0" oninput="syncMaterial('poly', this.value)" class="w-12 text-right font-bold text-rose-700 bg-white border border-slate-200 rounded px-1 py-0.5 text-xs">
+                                <span class="text-slate-500">%</span>
+                            </div>
+                        </div>
+                        <input type="range" id="range-poly" min="0" max="100" value="0" oninput="syncMaterial('poly', this.value)" class="w-full bg-rose-200 text-rose-600">
+                    </div>
+
+                    <!-- 2. Organická bavlna -->
+                    <div>
+                        <div class="flex justify-between text-xs font-medium mb-1">
+                            <span class="text-emerald-700 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Organická (bio) bavlna</span>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num-org" min="0" max="100" value="100" oninput="syncMaterial('org', this.value)" class="w-12 text-right font-bold text-emerald-700 bg-white border border-slate-200 rounded px-1 py-0.5 text-xs">
+                                <span class="text-slate-500">%</span>
+                            </div>
+                        </div>
+                        <input type="range" id="range-org" min="0" max="100" value="100" oninput="syncMaterial('org', this.value)" class="w-full bg-emerald-200 text-emerald-600">
+                    </div>
+
+                    <!-- 3. Běžná bavlna / ostatní přírodní -->
+                    <div>
+                        <div class="flex justify-between text-xs font-medium mb-1">
+                            <span class="text-sky-700 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Běžná bavlna / len / vlna</span>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num-nat" min="0" max="100" value="0" oninput="syncMaterial('nat', this.value)" class="w-12 text-right font-bold text-sky-700 bg-white border border-slate-200 rounded px-1 py-0.5 text-xs">
+                                <span class="text-slate-500">%</span>
+                            </div>
+                        </div>
+                        <input type="range" id="range-nat" min="0" max="100" value="0" oninput="syncMaterial('nat', this.value)" class="w-full bg-sky-200 text-sky-500">
+                    </div>
+
+                    <!-- 4. Ostatní syntetika -->
+                    <div>
+                        <div class="flex justify-between text-xs font-medium mb-1">
+                            <span class="text-slate-700 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Ostatní (elastan, nylon, akryl)</span>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num-oth" min="0" max="100" value="0" oninput="syncMaterial('oth', this.value)" class="w-12 text-right font-bold text-slate-700 bg-white border border-slate-200 rounded px-1 py-0.5 text-xs">
+                                <span class="text-slate-500">%</span>
+                            </div>
+                        </div>
+                        <input type="range" id="range-oth" min="0" max="100" value="0" oninput="syncMaterial('oth', this.value)" class="w-full bg-slate-200 text-slate-500">
+                    </div>
+
+                    <div id="sum-warning" class="hidden text-xs text-rose-600 font-medium flex items-center justify-between bg-rose-50 px-3 py-2 rounded-lg border border-rose-200">
+                        <span>Součet materiálů musí být přesně 100 %.</span>
+                        <button type="button" onclick="autoBalanceMaterial()" class="underline font-semibold hover:text-rose-800">Doplnit do 100 %</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Poznámka (volitelné)</label>
+                    <input type="text" id="item-note" placeholder="např. Kupováno 2023, podšívka je z polyesteru..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">Zrušit</button>
+                    <button type="submit" id="save-btn" class="px-5 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition">Uložit do šatníku</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modální okno: Generátor fitu bez polyesteru -->
+    <div id="fit-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-xl rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92vh] flex flex-col">
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-teal-50/70 to-emerald-50/70">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-xs">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Vytvoř svůj fit bez polyesteru</h2>
+                        <p class="text-xs text-slate-500">Náhodný výběr nejčistších kousků z aktivního šatníku</p>
+                    </div>
+                </div>
+                <button onclick="closeFitModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-white/80 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+                <!-- Souhrnný stav vygenerovaného outfitu -->
+                <div id="fit-summary" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <!-- Dynamicky doplněno v JS -->
+                </div>
+
+                <!-- Jednotlivé vrstvy fitu -->
+                <div id="fit-slots" class="space-y-3">
+                    <!-- Dynamicky doplněno v JS -->
+                </div>
+
+                <p class="text-[11px] text-slate-400 text-center">
+                    Tip: Generátor vybírá náhodně z kusů s 0 % polyesteru. Pokud v kategorii žádný takový není, vybere kus s nejnižším podílem PES.
+                </p>
+            </div>
+
+            <div class="px-5 sm:px-6 py-4 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+                <button type="button" onclick="closeFitModal()" class="px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-200/70 rounded-xl transition">Zavřít</button>
+                <button type="button" onclick="generateFit()" class="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 active:scale-[0.99] rounded-xl shadow-sm transition">
+                    <i data-lucide="shuffle" class="w-4 h-4"></i>
+                    <span>Zamíchat nový fit</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modální okno: Úvodní tutoriál při prvním spuštění -->
+    <div id="tutorial-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/55 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92vh] flex flex-col">
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-emerald-50/80 to-teal-50/80">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                        <i data-lucide="compass" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Průvodce aplikací Čistý Šatník</h2>
+                        <p id="tutorial-step-counter" class="text-xs text-slate-500">Krok 1 ze 4</p>
+                    </div>
+                </div>
+                <button onclick="dismissTutorial()" title="Přeskočit průvodce" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-white/80 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Ukazatel postupu -->
+            <div class="w-full h-1.5 bg-slate-100 flex">
+                <div id="tutorial-progress-bar" class="bg-emerald-600 h-full transition-all duration-300" style="width: 25%"></div>
+            </div>
+
+            <!-- Obsah aktuálního kroku -->
+            <div id="tutorial-body" class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+                <!-- Dynamicky doplněno v JS -->
+            </div>
+
+            <!-- Ovládání kroků -->
+            <div class="px-5 sm:px-6 py-4 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+                <button type="button" onclick="dismissTutorial()" class="px-3.5 py-2 text-xs font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-200/60 rounded-xl transition">Přeskočit</button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="tutorial-prev-btn" onclick="prevTutorialStep()" class="px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl transition">Zpět</button>
+                    <button type="button" id="tutorial-next-btn" onclick="nextTutorialStep()" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition">
+                        <span>Další</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modální okno: Nápověda pro instalaci přes Chrome na mobilu -->
+    <div id="install-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/55 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92vh] flex flex-col">
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/70">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                        <i data-lucide="smartphone" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 leading-tight">Instalace na plochu mobilu</h2>
+                        <p class="text-xs text-slate-500">Spouštění jako samostatná aplikace</p>
+                    </div>
+                </div>
+                <button onclick="closeInstallModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-white/80 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6 space-y-3 text-xs sm:text-sm text-slate-600">
+                <p>V prohlížeči <strong class="text-slate-800">Google Chrome</strong> na Androidu si aplikaci snadno přidáš na plochu:</p>
+                <ol class="list-decimal list-inside space-y-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 text-xs text-slate-700">
+                    <li>Otevři stránku v <strong class="text-slate-900">Chrome</strong> přes HTTPS (např. na svém GitHub Pages).</li>
+                    <li>Klepni na ikonu <strong class="text-slate-900">tří teček (⋮)</strong> v pravém horním rohu.</li>
+                    <li>Vyber <strong class="text-slate-900">„Přidat na plochu“</strong> nebo <strong class="text-slate-900">„Nainstalovat aplikaci“</strong> a potvrď.</li>
+                </ol>
+                <p class="text-xs text-slate-500">Na iPhonu v Safari stačí klepnout na <strong class="text-slate-700">Sdílet</strong> a zvolit <strong class="text-slate-700">„Přidat na plochu“</strong>.</p>
+            </div>
+            <div class="px-5 sm:px-6 py-3.5 border-t border-slate-100 bg-slate-50/70 flex justify-end">
+                <button type="button" onclick="closeInstallModal()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition">Rozumím</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vlastní notifikační toast (místo alertu) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span id="toast-message">Uloženo</span>
+        </div>
+    </div>
+
+    <script>
+        // Klíč pro localStorage
+        const STORAGE_KEY = 'cisty_satnik_db_v1';
+        const TUTORIAL_SEEN_KEY = 'cisty_satnik_tutorial_seen_v1';
+
+        // Stav aplikace
+        let wardrobe = [];
+        let statusFilter = 'active'; // 'active' nebo 'retired'
+        let quickFilters = {
+            hasPoly: false,
+            noPoly: false,
+            hasOrg: false
+        };
+        let tutorialStep = 0;
+        let deferredInstallPrompt = null;
+
+        // Zachycení události instalace PWA v Chromu
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            updateInstallButtonUI();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            updateInstallButtonUI();
+            showToast('Aplikace Čistý Šatník byla nainstalována!');
+        });
+
+        function isStandaloneMode() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function updateInstallButtonUI() {
+            const installed = isStandaloneMode();
+            const mobileBtn = document.getElementById('mobile-install-btn');
+            if (installed && mobileBtn) {
+                mobileBtn.classList.add('hidden');
+            }
+        }
+
+        async function triggerInstallPrompt() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    showToast('Instalace zahájena...');
+                }
+                deferredInstallPrompt = null;
+                return;
+            }
+            openInstallModal();
+        }
+
+        function openInstallModal() {
+            const modal = document.getElementById('install-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeInstallModal() {
+            const modal = document.getElementById('install-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // KROKY ÚVODNÍHO TUTORIÁLU
+        const tutorialSteps = [
+            {
+                badge: 'Vítej v aplikaci',
+                title: 'Sleduj svůj pokrok směrem k šatníku bez polyesteru',
+                icon: 'leaf',
+                iconStyle: 'bg-emerald-100 text-emerald-700',
+                description: 'Aplikace ti pomůže zmapovat složení oblečení ze štítků, zjistit průměrný podíl polyesteru i organické bavlny a postupně vyřazovat nechtěné syntetické kousky.',
+                points: [
+                    'Statistiky nahoře se přepočítávají živě podle aktivního šatníku.',
+                    'Všechna data zůstávají bezpečně uložená přímo v tomto prohlížeči.'
+                ]
+            },
+            {
+                badge: 'Krok 1 · Evidence kousků',
+                title: 'Přidej kus a nastav složení ze štítku (100 %)',
+                icon: 'plus-circle',
+                iconStyle: 'bg-sky-100 text-sky-700',
+                description: 'Kliknutím na tlačítko „Přidat kus“ zapíšeš název, kategorii, značku (aplikace ji automaticky sjednotí s dříve zadanými) a posuvníky nastavíš podíl materiálů.',
+                points: [
+                    'Samostatně sleduješ Polyester a Organickou (bio) bavlnu.',
+                    'Len, viskózu, lyocell či vlnu můžeš zadat do přírodních materiálů a detaily si poznamenat do poznámky.'
+                ]
+            },
+            {
+                badge: 'Krok 2 · Fit bez PES & Vyřazování',
+                title: 'Skládej čisté outfity a sleduj vyřazování',
+                icon: 'sparkles',
+                iconStyle: 'bg-teal-100 text-teal-700',
+                description: 'Tlačítko „Fit bez PES“ ti náhodně namíchá základní vrstvy outfitu s 0 % polyesteru (nebo s nejnižším možným podílem v dané kategorii).',
+                points: [
+                    'Když kus daruješ nebo vyřadíš, klikni na „Vyřadit kus“ – zlepší se tím statistiky aktivního šatníku, ale nepřijdeš o přehled.'
+                ]
+            },
+            {
+                badge: 'Krok 3 · Zálohy a instalace na mobil',
+                title: 'Nainstaluj si aplikaci a zálohuj mezi zařízeními',
+                icon: 'smartphone',
+                iconStyle: 'bg-amber-100 text-amber-700',
+                description: 'Přes tlačítko „Nainstalovat“ nebo menu Chromu si aplikaci přidáš na plochu mobilu. Pro přenos mezi zařízeními pak stačí použít tlačítka „Zálohovat“ a „Obnovit“.',
+                points: [
+                    'Pro rychlé osahání funkcí můžeš v patičce kdykoli nahrát ukázková data nebo si tohoto průvodce znovu otevřít.'
+                ]
+            }
+        ];
+
+        // Inicializace při načtení stránky
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            if (wardrobe.length === 0) {
+                seedInitialExamples();
+            }
+            updateAll();
+            updateInstallButtonUI();
+            lucide.createIcons();
+            checkFirstLaunchTutorial();
+        });
+
+        // Kontrola prvního spuštění pro zobrazení tutoriálu
+        function checkFirstLaunchTutorial() {
+            try {
+                const seen = localStorage.getItem(TUTORIAL_SEEN_KEY);
+                if (!seen) {
+                    openTutorialModal(0);
+                }
+            } catch (e) {
+                console.error('Chyba při kontrole stavu průvodce:', e);
+            }
+        }
+
+        // Otevření modálního okna tutoriálu
+        function openTutorialModal(startStep = 0) {
+            tutorialStep = Math.max(0, Math.min(startStep, tutorialSteps.length - 1));
+            const modal = document.getElementById('tutorial-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderTutorialStep();
+        }
+
+        // Zavření a označení průvodce jako dokončeného / přeskočeného
+        function dismissTutorial() {
+            try {
+                localStorage.setItem(TUTORIAL_SEEN_KEY, 'true');
+            } catch (e) {
+                console.error('Chyba při ukládání stavu průvodce:', e);
+            }
+            const modal = document.getElementById('tutorial-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function prevTutorialStep() {
+            if (tutorialStep > 0) {
+                tutorialStep--;
+                renderTutorialStep();
+            }
+        }
+
+        function nextTutorialStep() {
+            if (tutorialStep < tutorialSteps.length - 1) {
+                tutorialStep++;
+                renderTutorialStep();
+            } else {
+                dismissTutorial();
+                showToast('Průvodce dokončen – můžeš začít evidovat šatník!');
+            }
+        }
+
+        function renderTutorialStep() {
+            const step = tutorialSteps[tutorialStep];
+            const total = tutorialSteps.length;
+
+            document.getElementById('tutorial-step-counter').textContent = `Krok ${tutorialStep + 1} ze ${total}`;
+            document.getElementById('tutorial-progress-bar').style.width = `${((tutorialStep + 1) / total) * 100}%`;
+
+            const prevBtn = document.getElementById('tutorial-prev-btn');
+            prevBtn.disabled = tutorialStep === 0;
+            prevBtn.className = tutorialStep === 0
+                ? 'px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-300 bg-slate-50 border border-slate-100 rounded-xl cursor-not-allowed'
+                : 'px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl transition';
+
+            const nextBtn = document.getElementById('tutorial-next-btn');
+            if (tutorialStep === total - 1) {
+                nextBtn.innerHTML = `<span>Začít používat</span><i data-lucide="check" class="w-4 h-4"></i>`;
+            } else {
+                nextBtn.innerHTML = `<span>Další</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+            }
+
+            document.getElementById('tutorial-body').innerHTML = `
+                <div class="flex items-start gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl ${step.iconStyle} flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="${step.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">${escapeHTML(step.badge)}</span>
+                        <h3 class="text-base font-bold text-slate-900 mt-2 leading-snug">${escapeHTML(step.title)}</h3>
+                    </div>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHTML(step.description)}</p>
+
+                <ul class="space-y-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 text-xs text-slate-700">
+                    ${step.points.map(pt => `
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                            <span>${escapeHTML(pt)}</span>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+
+            lucide.createIcons();
+        }
+
+        // Načtení dat z localStorage
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    wardrobe = JSON.parse(raw);
+                }
+            } catch (e) {
+                console.error('Chyba při načítání dat:', e);
+                wardrobe = [];
+            }
+        }
+
+        // Uložení dat do localStorage
+        function persistData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(wardrobe));
+            } catch (e) {
+                console.error('Chyba při ukládání dat:', e);
+            }
+        }
+
+        // Ukázková data pro první spuštění (uživatel je může kdykoli smazat)
+        function seedInitialExamples() {
+            wardrobe = [
+                {
+                    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + 1),
+                    name: 'Bílé základní tričko',
+                    category: 'Trička a topy',
+                    brand: 'Armedangels',
+                    poly: 0,
+                    org: 100,
+                    nat: 0,
+                    oth: 0,
+                    note: 'GOTS certifikovaná organická bavlna',
+                    retired: false,
+                    createdAt: Date.now() - 300000
+                },
+                {
+                    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + 2),
+                    name: 'Tmavě modré džíny',
+                    category: 'Kalhoty a džíny',
+                    brand: 'Levi’s',
+                    poly: 0,
+                    org: 0,
+                    nat: 98,
+                    oth: 2,
+                    note: '98 % bavlna, 2 % elastan',
+                    retired: false,
+                    createdAt: Date.now() - 200000
+                },
+                {
+                    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + 3),
+                    name: 'Zimní prošívaná bunda',
+                    category: 'Bundy a kabáty',
+                    brand: 'H&M',
+                    poly: 100,
+                    org: 0,
+                    nat: 0,
+                    oth: 0,
+                    note: 'Kandidát na vyřazení až doslouží',
+                    retired: false,
+                    createdAt: Date.now() - 100000
+                },
+                {
+                    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + 4),
+                    name: 'Šedá mikina na zip',
+                    category: 'Mikiny a svetry',
+                    brand: 'Zara',
+                    poly: 35,
+                    org: 65,
+                    nat: 0,
+                    oth: 0,
+                    note: 'Směs bio bavlny a recyklovaného polyesteru',
+                    retired: false,
+                    createdAt: Date.now()
+                }
+            ];
+            persistData();
+        }
+
+        function resetDemoData() {
+            seedInitialExamples();
+            updateAll();
+            showToast('Ukázková data byla obnovena.');
+        }
+
+        // Hlavní aktualizace UI (statistiky + seznam)
+        function updateAll() {
+            calculateStats();
+            updateBrandControls();
+            renderItems();
+            lucide.createIcons();
+        }
+
+        // Aktualizace seznamu existujících firem (našeptávač + filtr)
+        function updateBrandControls() {
+            const brandsMap = new Map();
+            wardrobe.forEach(item => {
+                if (item.brand && item.brand.trim()) {
+                    const clean = item.brand.trim();
+                    const key = clean.toLowerCase();
+                    if (!brandsMap.has(key)) {
+                        brandsMap.set(key, { name: clean, count: 1 });
+                    } else {
+                        brandsMap.get(key).count++;
+                    }
+                }
+            });
+
+            const sortedBrands = Array.from(brandsMap.values()).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+
+            // 1. Naplnění našeptávače <datalist> při zadávání
+            const datalist = document.getElementById('brands-datalist');
+            if (datalist) {
+                datalist.innerHTML = sortedBrands.map(b => `<option value="${escapeHTML(b.name)}">`).join('');
+            }
+
+            // 2. Naplnění rozbalovacího filtru značek
+            const brandSelect = document.getElementById('brand-filter');
+            if (brandSelect) {
+                const currentVal = brandSelect.value;
+                brandSelect.innerHTML = `<option value="all">Všechny značky (${sortedBrands.length})</option>` +
+                    sortedBrands.map(b => `<option value="${escapeHTML(b.name.toLowerCase())}">${escapeHTML(b.name)} (${b.count})</option>`).join('');
+                // Zachování aktuálně vybrané značky, pokud stále existuje
+                if (Array.from(brandSelect.options).some(opt => opt.value === currentVal)) {
+                    brandSelect.value = currentVal;
+                } else {
+                    brandSelect.value = 'all';
+                }
+            }
+        }
+
+        // Výpočet všech metrik pro dashboard
+        function calculateStats() {
+            const activeItems = wardrobe.filter(item => !item.retired);
+            const retiredItems = wardrobe.filter(item => item.retired);
+
+            document.getElementById('count-tab-active').textContent = activeItems.length;
+            document.getElementById('count-tab-retired').textContent = retiredItems.length;
+            document.getElementById('stat-total-active').textContent = activeItems.length;
+            document.getElementById('stat-total-retired').textContent = retiredItems.length;
+
+            if (activeItems.length === 0) {
+                document.getElementById('stat-poly-items-pct').textContent = '0 %';
+                document.getElementById('bar-poly-items').style.width = '0%';
+                document.getElementById('stat-poly-items-sub').textContent = '0 z 0 aktivních kusů obsahuje PES';
+
+                document.getElementById('stat-avg-poly').textContent = '0 %';
+                document.getElementById('bar-avg-poly').style.width = '0%';
+
+                document.getElementById('stat-avg-org').textContent = '0 %';
+                document.getElementById('bar-avg-org').style.width = '0%';
+                document.getElementById('stat-org-sub').textContent = 'Průměrný podíl bio bavlny v šatníku';
+
+                document.getElementById('stat-clean-count').textContent = '0 ks';
+
+                updateCompositionBar(0, 0, 0, 0);
+                document.getElementById('wardrobe-health-badge').textContent = 'Zatím prázdný šatník';
+                document.getElementById('wardrobe-health-badge').className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+                return;
+            }
+
+            const totalActive = activeItems.length;
+            const itemsWithPoly = activeItems.filter(i => i.poly > 0).length;
+            const cleanItems = activeItems.filter(i => i.poly === 0).length;
+            const pureOrgItems = activeItems.filter(i => i.org === 100).length;
+
+            const pctItemsWithPoly = (itemsWithPoly / totalActive) * 100;
+
+            const sumPoly = activeItems.reduce((acc, i) => acc + Number(i.poly || 0), 0);
+            const sumOrg = activeItems.reduce((acc, i) => acc + Number(i.org || 0), 0);
+            const sumNat = activeItems.reduce((acc, i) => acc + Number(i.nat || 0), 0);
+            const sumOth = activeItems.reduce((acc, i) => acc + Number(i.oth || 0), 0);
+
+            const avgPoly = sumPoly / totalActive;
+            const avgOrg = sumOrg / totalActive;
+            const avgNat = sumNat / totalActive;
+            const avgOth = sumOth / totalActive;
+
+            // Aktualizace DOM karet
+            document.getElementById('stat-poly-items-pct').textContent = `${formatPct(pctItemsWithPoly)} %`;
+            document.getElementById('bar-poly-items').style.width = `${pctItemsWithPoly}%`;
+            document.getElementById('stat-poly-items-sub').textContent = `${itemsWithPoly} z ${totalActive} aktivních kusů obsahuje PES`;
+
+            document.getElementById('stat-avg-poly').textContent = `${formatPct(avgPoly)} %`;
+            document.getElementById('bar-avg-poly').style.width = `${avgPoly}%`;
+
+            document.getElementById('stat-avg-org').textContent = `${formatPct(avgOrg)} %`;
+            document.getElementById('bar-avg-org').style.width = `${avgOrg}%`;
+            document.getElementById('stat-org-sub').textContent = `${pureOrgItems} ks je ze 100 % organické bavlny`;
+
+            document.getElementById('stat-clean-count').textContent = `${cleanItems} ks`;
+
+            updateCompositionBar(avgOrg, avgNat, avgOth, avgPoly);
+
+            // Hodnocení šatníku
+            const badge = document.getElementById('wardrobe-health-badge');
+            if (avgPoly === 0) {
+                badge.textContent = '🎉 100% bez polyesteru!';
+                badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+            } else if (avgPoly < 15) {
+                badge.textContent = '🌿 Skvělý stav – minimum polyesteru';
+                badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
+            } else if (avgPoly < 40) {
+                badge.textContent = '⚖️ Dobrý směr – postupně čistíš';
+                badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700';
+            } else {
+                badge.textContent = '🔄 Vysoký podíl polyesteru – prostor ke zlepšení';
+                badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700';
+            }
+        }
+
+        function updateCompositionBar(org, nat, oth, poly) {
+            document.getElementById('comp-bar-org').style.width = `${org}%`;
+            document.getElementById('comp-bar-nat').style.width = `${nat}%`;
+            document.getElementById('comp-bar-oth').style.width = `${oth}%`;
+            document.getElementById('comp-bar-poly').style.width = `${poly}%`;
+
+            document.getElementById('legend-org').textContent = `${formatPct(org)} %`;
+            document.getElementById('legend-nat').textContent = `${formatPct(nat)} %`;
+            document.getElementById('legend-oth').textContent = `${formatPct(oth)} %`;
+            document.getElementById('legend-poly').textContent = `${formatPct(poly)} %`;
+        }
+
+        function formatPct(num) {
+            return Number.isInteger(num) ? num : num.toFixed(1).replace('.', ',');
+        }
+
+        // Přepínání záložek Aktivní / Vyřazené
+        function setStatusFilter(status) {
+            statusFilter = status;
+            const tabActive = document.getElementById('tab-active');
+            const tabRetired = document.getElementById('tab-retired');
+
+            if (status === 'active') {
+                tabActive.className = 'px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
+                tabRetired.className = 'px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition';
+            } else {
+                tabRetired.className = 'px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
+                tabActive.className = 'px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition';
+            }
+            renderItems();
+        }
+
+        // Přepínání rychlých filtrů
+        function toggleQuickFilter(key) {
+            quickFilters[key] = !quickFilters[key];
+            // Vzájemné vyloučení hasPoly a noPoly
+            if (key === 'hasPoly' && quickFilters.hasPoly) quickFilters.noPoly = false;
+            if (key === 'noPoly' && quickFilters.noPoly) quickFilters.hasPoly = false;
+
+            updateQuickFilterButtons();
+            renderItems();
+        }
+
+        function updateQuickFilterButtons() {
+            const styles = {
+                hasPoly: 'bg-rose-50 border-rose-300 text-rose-700',
+                noPoly: 'bg-teal-50 border-teal-300 text-teal-700',
+                hasOrg: 'bg-emerald-50 border-emerald-300 text-emerald-700'
+            };
+            const base = 'px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition';
+
+            Object.keys(quickFilters).forEach(k => {
+                const btn = document.getElementById(`qf-${k}`);
+                btn.className = quickFilters[k] ? `px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border transition ${styles[k]}` : base;
+            });
+        }
+
+        // Vykreslení karet oblečení
+        function renderItems() {
+            const grid = document.getElementById('items-grid');
+            const emptyState = document.getElementById('empty-state');
+            const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+            const categoryFilter = document.getElementById('category-filter').value;
+            const brandFilter = document.getElementById('brand-filter').value;
+            const sortBy = document.getElementById('sort-select').value;
+
+            // Filtrace
+            let filtered = wardrobe.filter(item => {
+                if (statusFilter === 'active' && item.retired) return false;
+                if (statusFilter === 'retired' && !item.retired) return false;
+
+                if (categoryFilter !== 'all' && item.category !== categoryFilter) return false;
+                if (brandFilter !== 'all' && (item.brand || '').trim().toLowerCase() !== brandFilter) return false;
+
+                if (quickFilters.hasPoly && item.poly <= 0) return false;
+                if (quickFilters.noPoly && item.poly > 0) return false;
+                if (quickFilters.hasOrg && item.org <= 0) return false;
+
+                if (searchQuery) {
+                    const hay = `${item.name} ${item.brand || ''} ${item.category} ${item.note || ''}`.toLowerCase();
+                    if (!hay.includes(searchQuery)) return false;
+                }
+                return true;
+            });
+
+            // Řazení
+            filtered.sort((a, b) => {
+                if (sortBy === 'poly-desc') return b.poly - a.poly || b.createdAt - a.createdAt;
+                if (sortBy === 'poly-asc') return a.poly - b.poly || b.org - a.org;
+                if (sortBy === 'org-desc') return b.org - a.org || a.poly - b.poly;
+                if (sortBy === 'newest') return b.createdAt - a.createdAt;
+                if (sortBy === 'name-asc') return a.name.localeCompare(b.name, 'cs');
+                return 0;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                document.getElementById('empty-state-text').textContent = statusFilter === 'retired'
+                    ? 'Zatím jsi nevyřadil žádný kus oblečení. Až nějaký kus s polyesterem daruješ nebo vyřadíš, přesuň ho sem.'
+                    : 'Zadaným filtrům neodpovídá žádný kousek, nebo je tvůj šatník zatím prázdný.';
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(item => createItemCardHTML(item)).join('');
+            lucide.createIcons();
+        }
+
+        // Šablona jedné karty oblečení
+        function createItemCardHTML(item) {
+            // Určení štítku podle podílu polyesteru / organické bavlny
+            let badgeHTML = '';
+            if (item.poly === 0 && item.org === 100) {
+                badgeHTML = `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">🌿 100% Bio bavlna</span>`;
+            } else if (item.poly === 0) {
+                badgeHTML = `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800">🛡️ 0 % PES</span>`;
+            } else if (item.poly >= 50) {
+                badgeHTML = `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">🔴 ${item.poly} % PES</span>`;
+            } else {
+                badgeHTML = `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">⚠️ ${item.poly} % PES</span>`;
+            }
+
+            // Textový rozpis složení
+            const parts = [];
+            if (item.org > 0) parts.push(`<span class="text-emerald-700 font-semibold">${item.org} % bio bavlna</span>`);
+            if (item.nat > 0) parts.push(`<span class="text-sky-700 font-medium">${item.nat} % bavlna/přírodní</span>`);
+            if (item.oth > 0) parts.push(`<span class="text-slate-600">${item.oth} % ostatní</span>`);
+            if (item.poly > 0) parts.push(`<span class="text-rose-600 font-semibold">${item.poly} % polyester</span>`);
+
+            return `
+                <article class="bg-white rounded-2xl border ${item.retired ? 'border-slate-200 opacity-75' : 'border-slate-200/90'} p-4 sm:p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between fade-in">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md">${escapeHTML(item.category)}</span>
+                            ${badgeHTML}
+                        </div>
+
+                        <h4 class="text-base font-bold text-slate-900 mt-2.5 leading-snug">${escapeHTML(item.name)}</h4>
+                        ${item.brand ? `<p class="text-xs font-medium text-slate-500 mt-0.5">${escapeHTML(item.brand)}</p>` : ''}
+
+                        <!-- Mini vizuální pruh složení kusu -->
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex mt-3.5">
+                            <div class="bg-emerald-500 h-full" style="width: ${item.org}%" title="Organická bavlna: ${item.org}%"></div>
+                            <div class="bg-sky-400 h-full" style="width: ${item.nat}%" title="Přírodní: ${item.nat}%"></div>
+                            <div class="bg-slate-400 h-full" style="width: ${item.oth}%" title="Ostatní: ${item.oth}%"></div>
+                            <div class="bg-rose-500 h-full" style="width: ${item.poly}%" title="Polyester: ${item.poly}%"></div>
+                        </div>
+
+                        <!-- Textové složení -->
+                        <div class="flex flex-wrap gap-x-2.5 gap-y-1 text-xs mt-2.5">
+                            ${parts.join('<span class="text-slate-300">•</span>')}
+                        </div>
+
+                        ${item.note ? `<p class="text-xs text-slate-500 italic mt-2.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">"${escapeHTML(item.note)}"</p>` : ''}
+                    </div>
+
+                    <!-- Akční tlačítka -->
+                    <div class="flex items-center justify-between pt-3.5 mt-4 border-t border-slate-100">
+                        <button onclick="toggleRetire('${item.id}')" class="inline-flex items-center gap-1.5 py-1 text-xs font-semibold ${item.retired ? 'text-emerald-600 hover:text-emerald-700' : 'text-amber-600 hover:text-amber-700'} transition">
+                            <i data-lucide="${item.retired ? 'rotate-ccw' : 'archive'}" class="w-3.5 h-3.5"></i>
+                            <span>${item.retired ? 'Vrátit do šatníku' : 'Vyřadit kus'}</span>
+                        </button>
+
+                        <div class="flex items-center gap-1">
+                            <button onclick="editItem('${item.id}')" title="Upravit" class="p-2 sm:p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteItem('${item.id}')" title="Smazat natrvalo" class="p-2 sm:p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        // Ovládání modálního okna
+        function openModal(itemToEdit = null) {
+            const modal = document.getElementById('item-modal');
+            const title = document.getElementById('modal-title');
+            const saveBtn = document.getElementById('save-btn');
+
+            if (itemToEdit) {
+                title.textContent = 'Upravit kus oblečení';
+                saveBtn.textContent = 'Uložit změny';
+                document.getElementById('item-id').value = itemToEdit.id;
+                document.getElementById('item-name').value = itemToEdit.name;
+                document.getElementById('item-category').value = itemToEdit.category;
+                document.getElementById('item-brand').value = itemToEdit.brand || '';
+                document.getElementById('item-note').value = itemToEdit.note || '';
+                applyPreset(itemToEdit.poly, itemToEdit.org, itemToEdit.nat, itemToEdit.oth);
+            } else {
+                title.textContent = 'Přidat kus oblečení';
+                saveBtn.textContent = 'Uložit do šatníku';
+                document.getElementById('item-form').reset();
+                document.getElementById('item-id').value = '';
+                applyPreset(0, 100, 0, 0);
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('item-name').focus();
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('item-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Synchronizace posuvníků a číselných polí složení
+        function syncMaterial(type, rawVal) {
+            let val = parseInt(rawVal, 10);
+            if (isNaN(val) || val < 0) val = 0;
+            if (val > 100) val = 100;
+
+            document.getElementById(`range-${type}`).value = val;
+            document.getElementById(`num-${type}`).value = val;
+
+            validateMaterialSum();
+        }
+
+        function applyPreset(poly, org, nat, oth) {
+            ['poly', 'org', 'nat', 'oth'].forEach((key, idx) => {
+                const v = [poly, org, nat, oth][idx];
+                document.getElementById(`range-${key}`).value = v;
+                document.getElementById(`num-${key}`).value = v;
+            });
+            validateMaterialSum();
+        }
+
+        function getMaterialValues() {
+            return {
+                poly: parseInt(document.getElementById('num-poly').value, 10) || 0,
+                org: parseInt(document.getElementById('num-org').value, 10) || 0,
+                nat: parseInt(document.getElementById('num-nat').value, 10) || 0,
+                oth: parseInt(document.getElementById('num-oth').value, 10) || 0
+            };
+        }
+
+        function validateMaterialSum() {
+            const { poly, org, nat, oth } = getMaterialValues();
+            const sum = poly + org + nat + oth;
+            const indicator = document.getElementById('sum-indicator');
+            const warning = document.getElementById('sum-warning');
+            const saveBtn = document.getElementById('save-btn');
+
+            indicator.textContent = `Součet: ${sum} %`;
+
+            if (sum === 100) {
+                indicator.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+                warning.classList.add('hidden');
+                saveBtn.disabled = false;
+                saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                return true;
+            } else {
+                indicator.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
+                warning.classList.remove('hidden');
+                saveBtn.disabled = true;
+                saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                return false;
+            }
+        }
+
+        // Automatické doplnění zbytku do 100 %
+        function autoBalanceMaterial() {
+            const { poly, org, nat, oth } = getMaterialValues();
+            const sum = poly + org + nat + oth;
+            const diff = 100 - sum;
+
+            if (diff > 0) {
+                // Přidáme zbytek do organické bavlny nebo běžné bavlny
+                if (org > 0 || (nat === 0 && poly > 0)) {
+                    syncMaterial('org', Math.min(100, org + diff));
+                } else {
+                    syncMaterial('nat', Math.min(100, nat + diff));
+                }
+            } else if (diff < 0) {
+                // Odečteme přebytek postupně
+                let excess = -diff;
+                for (const key of ['oth', 'nat', 'org', 'poly']) {
+                    const current = parseInt(document.getElementById(`num-${key}`).value, 10) || 0;
+                    const take = Math.min(current, excess);
+                    syncMaterial(key, current - take);
+                    excess -= take;
+                    if (excess === 0) break;
+                }
+            }
+        }
+
+        // Uložení nového nebo upraveného kusu
+        function saveItem(event) {
+            event.preventDefault();
+            if (!validateMaterialSum()) return;
+
+            const id = document.getElementById('item-id').value;
+            const name = document.getElementById('item-name').value.trim();
+            const category = document.getElementById('item-category').value;
+            let brand = document.getElementById('item-brand').value.trim();
+            const note = document.getElementById('item-note').value.trim();
+            const { poly, org, nat, oth } = getMaterialValues();
+
+            // Sjednocení názvu firmy s již existujícím záznamem (např. "zara" -> "Zara")
+            if (brand) {
+                const existingMatch = wardrobe.find(i => i.brand && i.brand.trim().toLowerCase() === brand.toLowerCase());
+                if (existingMatch) {
+                    brand = existingMatch.brand.trim();
+                }
+            }
+
+            if (id) {
+                const index = wardrobe.findIndex(i => i.id === id);
+                if (index !== -1) {
+                    wardrobe[index] = {
+                        ...wardrobe[index],
+                        name, category, brand, poly, org, nat, oth, note
+                    };
+                    showToast('Změny byly uloženy.');
+                }
+            } else {
+                wardrobe.unshift({
+                    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+                    name,
+                    category,
+                    brand,
+                    poly,
+                    org,
+                    nat,
+                    oth,
+                    note,
+                    retired: false,
+                    createdAt: Date.now()
+                });
+                showToast('Nový kus přidán do šatníku.');
+            }
+
+            persistData();
+            updateAll();
+            closeModal();
+        }
+
+        function editItem(id) {
+            const item = wardrobe.find(i => i.id === id);
+            if (item) openModal(item);
+        }
+
+        function toggleRetire(id) {
+            const item = wardrobe.find(i => i.id === id);
+            if (!item) return;
+            item.retired = !item.retired;
+            persistData();
+            updateAll();
+            showToast(item.retired ? 'Kus přesunut do vyřazených.' : 'Kus vrácen do aktivního šatníku.');
+        }
+
+        function deleteItem(id) {
+            wardrobe = wardrobe.filter(i => i.id !== id);
+            persistData();
+            updateAll();
+            showToast('Položka byla odstraněna.');
+        }
+
+        // Generátor fitu bez polyesteru
+        function openFitModal() {
+            const modal = document.getElementById('fit-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            generateFit();
+        }
+
+        function closeFitModal() {
+            const modal = document.getElementById('fit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function generateFit() {
+            const activeItems = wardrobe.filter(i => !i.retired);
+
+            // Definice vrstev základního fitu
+            const slots = [
+                {
+                    label: 'Spodní prádlo & ponožky',
+                    icon: 'footprints',
+                    categories: ['Spodní prádlo a ponožky']
+                },
+                {
+                    label: 'Tričko nebo košile',
+                    icon: 'shirt',
+                    categories: ['Trička a topy', 'Košile a halenky']
+                },
+                {
+                    label: 'Kalhoty / džíny',
+                    icon: 'scissors',
+                    categories: ['Kalhoty a džíny']
+                },
+                {
+                    label: 'Mikina nebo svetr',
+                    icon: 'layers',
+                    categories: ['Mikiny a svetry']
+                }
+            ];
+
+            let foundCount = 0;
+            let cleanCount = 0;
+            let totalPoly = 0;
+
+            const slotsHTML = slots.map(slot => {
+                const candidates = activeItems.filter(i => slot.categories.includes(i.category));
+
+                if (candidates.length === 0) {
+                    return `
+                        <div class="p-3.5 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-400 flex items-center justify-center shrink-0">
+                                    <i data-lucide="${slot.icon}" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${slot.label}</p>
+                                    <p class="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">V této kategorii zatím nemáš žádný aktivní kus.</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Hledáme kusy s 0 % polyesteru
+                const zeroPoly = candidates.filter(i => Number(i.poly) === 0);
+                let chosen = null;
+                let fallbackUsed = false;
+
+                if (zeroPoly.length > 0) {
+                    chosen = zeroPoly[Math.floor(Math.random() * zeroPoly.length)];
+                    cleanCount++;
+                } else {
+                    // Fallback: najdeme nejnižší % polyesteru a z takových kusů vybereme náhodně
+                    const minPoly = Math.min(...candidates.map(i => Number(i.poly)));
+                    const lowestCandidates = candidates.filter(i => Number(i.poly) === minPoly);
+                    chosen = lowestCandidates[Math.floor(Math.random() * lowestCandidates.length)];
+                    fallbackUsed = true;
+                }
+
+                foundCount++;
+                totalPoly += Number(chosen.poly);
+
+                return `
+                    <div class="p-3.5 rounded-xl border ${fallbackUsed ? 'border-amber-200 bg-amber-50/40' : 'border-slate-200 bg-white'} shadow-2xs flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-lg ${fallbackUsed ? 'bg-amber-100 text-amber-700' : 'bg-emerald-50 text-emerald-700'} flex items-center justify-center shrink-0 mt-0.5">
+                                <i data-lucide="${slot.icon}" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${slot.label}</p>
+                                <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHTML(chosen.name)}</h4>
+                                <p class="text-xs text-slate-500 mt-0.5">
+                                    ${chosen.brand ? `<span class="font-medium text-slate-700">${escapeHTML(chosen.brand)}</span> • ` : ''}
+                                    <span>${escapeHTML(chosen.category)}</span>
+                                </p>
+                                ${fallbackUsed ? `
+                                    <p class="text-[11px] text-amber-700 font-medium mt-1.5 flex items-center gap-1">
+                                        <i data-lucide="alert-triangle" class="w-3.5 h-3.5 shrink-0"></i>
+                                        <span>Nenalezen kus bez PES – vybrán kus s nejnižším podílem (${chosen.poly} % PES).</span>
+                                    </p>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <div class="shrink-0">
+                            ${chosen.poly === 0
+                                ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">🛡️ 0 % PES</span>`
+                                : `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">${chosen.poly} % PES</span>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('fit-slots').innerHTML = slotsHTML;
+
+            // Souhrn outfitu
+            const summaryEl = document.getElementById('fit-summary');
+            if (foundCount === 0) {
+                summaryEl.innerHTML = `<span class="text-slate-600 font-medium">Šatník je zatím prázdný – přidej pár kousků a zkus to znovu!</span>`;
+            } else {
+                const avgOutfitPoly = totalPoly / foundCount;
+                const isPure = avgOutfitPoly === 0 && cleanCount === foundCount;
+                summaryEl.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold text-slate-700">Čisté vrstvy: <strong class="text-emerald-700">${cleanCount} z ${foundCount}</strong></span>
+                    </div>
+                    <div>
+                        ${isPure
+                            ? `<span class="font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">🎉 100% Fit bez polyesteru!</span>`
+                            : `<span class="font-semibold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">Průměr fitu: ${formatPct(avgOutfitPoly)} % PES</span>`
+                        }
+                    </div>
+                `;
+            }
+
+            lucide.createIcons();
+        }
+
+        // Export do JSON
+        function exportData() {
+            const dataStr = JSON.stringify(wardrobe, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `cisty-satnik-zaloha-${dateStr}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Záloha šatníku byla stažena.');
+        }
+
+        // Import z JSON
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        wardrobe = imported;
+                        persistData();
+                        updateAll();
+                        showToast(`Úspěšně obnoveno ${imported.length} položek.`);
+                    } else {
+                        showToast('Neplatný formát záložního souboru.');
+                    }
+                } catch (err) {
+                    showToast('Chyba při čtení souboru.');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // Zobrazení toast notifikace
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Ochrana proti XSS při výpisu textu
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
