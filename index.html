@@ -295,7 +295,10 @@
     <!-- Patička -->
     <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-slate-200/60 mt-8">
         <span>Data se ukládají automaticky přímo ve tvém prohlížeči.</span>
-        <button onclick="resetDemoData()" class="text-slate-400 hover:text-slate-600 underline transition">Nahrát ukázková data pro vyzkoušení</button>
+        <div class="flex flex-wrap items-center justify-center gap-4">
+            <button onclick="openTutorialModal()" class="text-slate-400 hover:text-slate-600 underline transition">Spustit průvodce</button>
+            <button onclick="resetDemoData()" class="text-slate-400 hover:text-slate-600 underline transition">Nahrát ukázková data pro vyzkoušení</button>
+        </div>
     </footer>
 
     <!-- Modální okno: Přidat / Upravit kus oblečení -->
@@ -466,6 +469,48 @@
         </div>
     </div>
 
+    <!-- Modální okno: Úvodní tutoriál při prvním spuštění -->
+    <div id="tutorial-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92vh] flex flex-col">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-emerald-50/80 to-teal-50/80">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                        <i data-lucide="compass" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Průvodce aplikací Čistý Šatník</h2>
+                        <p id="tutorial-step-counter" class="text-xs text-slate-500">Krok 1 ze 4</p>
+                    </div>
+                </div>
+                <button onclick="dismissTutorial()" title="Přeskočit průvodce" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-white/80 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Ukazatel postupu -->
+            <div class="w-full h-1.5 bg-slate-100 flex">
+                <div id="tutorial-progress-bar" class="bg-emerald-600 h-full transition-all duration-300" style="width: 25%"></div>
+            </div>
+
+            <!-- Obsah aktuálního kroku -->
+            <div id="tutorial-body" class="p-6 space-y-4 overflow-y-auto">
+                <!-- Dynamicky doplněno v JS -->
+            </div>
+
+            <!-- Ovládání kroků -->
+            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+                <button type="button" onclick="dismissTutorial()" class="px-3.5 py-2 text-xs font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-200/60 rounded-xl transition">Přeskočit</button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="tutorial-prev-btn" onclick="prevTutorialStep()" class="px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl transition">Zpět</button>
+                    <button type="button" id="tutorial-next-btn" onclick="nextTutorialStep()" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition">
+                        <span>Další</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Vlastní notifikační toast (místo alertu) -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
         <div class="bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5">
@@ -477,6 +522,7 @@
     <script>
         // Klíč pro localStorage
         const STORAGE_KEY = 'cisty_satnik_db_v1';
+        const TUTORIAL_SEEN_KEY = 'cisty_satnik_tutorial_seen_v1';
 
         // Stav aplikace
         let wardrobe = [];
@@ -486,6 +532,53 @@
             noPoly: false,
             hasOrg: false
         };
+        let tutorialStep = 0;
+
+        // KROKY ÚVODNÍHO TUTORIÁLU
+        const tutorialSteps = [
+            {
+                badge: 'Vítej v aplikaci',
+                title: 'Sleduj svůj pokrok směrem k šatníku bez polyesteru',
+                icon: 'leaf',
+                iconStyle: 'bg-emerald-100 text-emerald-700',
+                description: 'Aplikace ti pomůže zmapovat složení oblečení ze štítků, zjistit průměrný podíl polyesteru i organické bavlny a postupně vyřazovat nechtěné syntetické kousky.',
+                points: [
+                    'Statistiky nahoře se přepočítávají živě podle aktivního šatníku.',
+                    'Všechna data zůstávají bezpečně uložená přímo v tomto prohlížeči.'
+                ]
+            },
+            {
+                badge: 'Krok 1 · Evidence kousků',
+                title: 'Přidej kus a nastav složení ze štítku (100 %)',
+                icon: 'plus-circle',
+                iconStyle: 'bg-sky-100 text-sky-700',
+                description: 'Kliknutím na tlačítko „Přidat kus“ zapíšeš název, kategorii, značku (aplikace ji automaticky sjednotí s dříve zadanými) a posuvníky nastavíš podíl materiálů.',
+                points: [
+                    'Samostatně sleduješ Polyester a Organickou (bio) bavlnu.',
+                    'Len, viskózu, lyocell či vlnu můžeš zadat do přírodních materiálů a detaily si poznamenat do poznámky.'
+                ]
+            },
+            {
+                badge: 'Krok 2 · Fit bez PES & Vyřazování',
+                title: 'Skládej čisté outfity a sleduj vyřazování',
+                icon: 'sparkles',
+                iconStyle: 'bg-teal-100 text-teal-700',
+                description: 'Tlačítko „Fit bez PES“ ti náhodně namíchá základní vrstvy outfitu s 0 % polyesteru (nebo s nejnižším možným podílem v dané kategorii).',
+                points: [
+                    'Když kus daruješ nebo vyřadíš, klikni na „Vyřadit kus“ – zlepší se tím statistiky aktivního šatníku, ale nepřijdeš o přehled.'
+                ]
+            },
+            {
+                badge: 'Krok 3 · Zálohy mezi zařízeními',
+                title: 'Nezapomeň si občas stáhnout zálohu',
+                icon: 'download-cloud',
+                iconStyle: 'bg-amber-100 text-amber-700',
+                description: 'Protože aplikace běží lokálně bez externího účtu, přes tlačítka „Zálohovat“ a „Obnovit“ si můžeš databázi kdykoli uložit jako JSON soubor nebo přenést třeba na mobil.',
+                points: [
+                    'Pro rychlé osahání funkcí můžeš v patičce kdykoli nahrát ukázková data nebo si tohoto průvodce znovu otevřít.'
+                ]
+            }
+        ];
 
         // Inicializace při načtení stránky
         window.addEventListener('DOMContentLoaded', () => {
@@ -495,7 +588,104 @@
             }
             updateAll();
             lucide.createIcons();
+            checkFirstLaunchTutorial();
         });
+
+        // Kontrola prvního spuštění pro zobrazení tutoriálu
+        function checkFirstLaunchTutorial() {
+            try {
+                const seen = localStorage.getItem(TUTORIAL_SEEN_KEY);
+                if (!seen) {
+                    openTutorialModal(0);
+                }
+            } catch (e) {
+                console.error('Chyba při kontrole stavu průvodce:', e);
+            }
+        }
+
+        // Otevření modálního okna tutoriálu
+        function openTutorialModal(startStep = 0) {
+            tutorialStep = Math.max(0, Math.min(startStep, tutorialSteps.length - 1));
+            const modal = document.getElementById('tutorial-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderTutorialStep();
+        }
+
+        // Zavření a označení průvodce jako dokončeného / přeskočeného
+        function dismissTutorial() {
+            try {
+                localStorage.setItem(TUTORIAL_SEEN_KEY, 'true');
+            } catch (e) {
+                console.error('Chyba při ukládání stavu průvodce:', e);
+            }
+            const modal = document.getElementById('tutorial-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function prevTutorialStep() {
+            if (tutorialStep > 0) {
+                tutorialStep--;
+                renderTutorialStep();
+            }
+        }
+
+        function nextTutorialStep() {
+            if (tutorialStep < tutorialSteps.length - 1) {
+                tutorialStep++;
+                renderTutorialStep();
+            } else {
+                dismissTutorial();
+                showToast('Průvodce dokončen – můžeš začít evidovat šatník!');
+            }
+        }
+
+        function renderTutorialStep() {
+            const step = tutorialSteps[tutorialStep];
+            const total = tutorialSteps.length;
+
+            document.getElementById('tutorial-step-counter').textContent = `Krok ${tutorialStep + 1} ze ${total}`;
+            document.getElementById('tutorial-progress-bar').style.width = `${((tutorialStep + 1) / total) * 100}%`;
+
+            const prevBtn = document.getElementById('tutorial-prev-btn');
+            prevBtn.disabled = tutorialStep === 0;
+            prevBtn.className = tutorialStep === 0
+                ? 'px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-300 bg-slate-50 border border-slate-100 rounded-xl cursor-not-allowed'
+                : 'px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl transition';
+
+            const nextBtn = document.getElementById('tutorial-next-btn');
+            if (tutorialStep === total - 1) {
+                nextBtn.innerHTML = `<span>Začít používat</span><i data-lucide="check" class="w-4 h-4"></i>`;
+            } else {
+                nextBtn.innerHTML = `<span>Další</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+            }
+
+            document.getElementById('tutorial-body').innerHTML = `
+                <div class="flex items-start gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl ${step.iconStyle} flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="${step.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">${escapeHTML(step.badge)}</span>
+                        <h3 class="text-base font-bold text-slate-900 mt-2 leading-snug">${escapeHTML(step.title)}</h3>
+                    </div>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHTML(step.description)}</p>
+
+                <ul class="space-y-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 text-xs text-slate-700">
+                    ${step.points.map(pt => `
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                            <span>${escapeHTML(pt)}</span>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+
+            lucide.createIcons();
+        }
 
         // Načtení dat z localStorage
         function loadData() {
