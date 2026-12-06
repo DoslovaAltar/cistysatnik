@@ -2,8 +2,16 @@
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#059669">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Čistý Šatník">
     <title>Čistý Šatník – Evidence materiálů & polyesteru</title>
+    <!-- PWA Manifest (vložený přes Data URI pro snadné nasazení v jednom souboru) -->
+    <link id="pwa-manifest" rel="manifest" href='data:application/manifest+json,%7B%22name%22%3A%22%C4%8Cist%C3%BD%20%C5%A0atn%C3%ADk%22%2C%22short_name%22%3A%22%C4%8Cist%C3%BD%20%C5%A0atn%C3%ADk%22%2C%22description%22%3A%22Evidence%20materi%C3%A1l%C5%AF%2C%20polyesteru%20a%20organick%C3%A9%20bavlny%20v%20%C5%A1atn%C3%ADku.%22%2C%22start_url%22%3A%22.%22%2C%22scope%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%23059669%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2742%27%2520fill%3D%27%2523059669%27%2F%3E%253Cpath%2520d%3D%27M96%252044c-28%25200-48%252020-48%252048%25200%252026%252020%252046%252048%252046s48-20%252048-46c0-28-20-48-48-48zm0%252022c14%25200%252026%252012%252026%252026s-12%252026-26%252026-26-12-26-26%252012-26%252026-26z%27%2520fill%3D%27%2523ffffff%27%2F%3E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D'>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Cpath d='M32 15c-9.5 0-16 6.8-16 16 0 8.8 6.8 15.5 16 15.5s16-6.7 16-15.5c0-9.2-6.5-16-16-16zm0 7.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z' fill='%23ffffff'/%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -16,29 +24,44 @@
         body {
             font-family: 'Inter', sans-serif;
             background-color: #f8fafc;
+            padding-bottom: env(safe-area-inset-bottom);
+            -webkit-tap-highlight-color: transparent;
+        }
+        header {
+            padding-top: env(safe-area-inset-top);
         }
         /* Vlastní styl posuvníků */
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
-            height: 8px;
+            height: 10px;
             border-radius: 999px;
             outline: none;
+            touch-action: pan-x;
         }
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 20px;
-            height: 20px;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
             background: #ffffff;
-            border: 2px solid currentColor;
+            border: 2.5px solid currentColor;
             cursor: pointer;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
             transition: transform 0.1s ease;
         }
         input[type="range"]::-webkit-slider-thumb:hover {
             transform: scale(1.12);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2.5px solid currentColor;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
         }
         /* Skrytí šipek u number inputů */
         input[type=number]::-webkit-inner-spin-button, 
@@ -58,35 +81,49 @@
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
     <!-- Horní lišta -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
-                    <i data-lucide="leaf" class="w-5 h-5"></i>
+    <header class="bg-white/95 backdrop-blur-xs border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                        <i data-lucide="leaf" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight leading-tight truncate">Čistý Šatník</h1>
+                        <p class="text-[11px] sm:text-xs text-slate-500 truncate">Cesta k šatníku bez polyesteru</p>
+                    </div>
                 </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">Čistý Šatník</h1>
-                    <p class="text-xs text-slate-500">Cesta k šatníku bez polyesteru</p>
+
+                <!-- Mobilní primární akce přímo u hlavičky -->
+                <div class="flex sm:hidden items-center gap-1.5 shrink-0">
+                    <button id="mobile-install-btn" onclick="triggerInstallPrompt()" title="Nainstalovat aplikaci" class="inline-flex items-center justify-center w-10 h-10 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition">
+                        <i data-lucide="smartphone" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="openModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] rounded-xl shadow-sm transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Přidat</span>
+                    </button>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Akční tlačítka (na mobilu přehledný vodorovný řádek, na desktopu vpravo) -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-0.5 sm:pb-0 no-scrollbar">
                 <!-- Generátor fitu bez polyesteru -->
-                <button onclick="openFitModal()" title="Sestavit outfit bez polyesteru" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200/80 rounded-xl transition">
+                <button onclick="openFitModal()" title="Sestavit outfit bez polyesteru" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200/80 rounded-xl transition shrink-0">
                     <i data-lucide="sparkles" class="w-4 h-4 text-teal-600"></i>
                     <span>Fit bez PES</span>
                 </button>
                 <!-- Export / Import tlačítka -->
-                <button onclick="exportData()" title="Stáhnout zálohu (JSON)" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+                <button onclick="exportData()" title="Stáhnout zálohu (JSON)" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition shrink-0">
                     <i data-lucide="download" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Zálohovat</span>
+                    <span>Zálohovat</span>
                 </button>
-                <label title="Obnovit ze zálohy (JSON)" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
+                <label title="Obnovit ze zálohy (JSON)" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer shrink-0">
                     <i data-lucide="upload" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Obnovit</span>
+                    <span>Obnovit</span>
                     <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)">
                 </label>
-                <button onclick="openModal()" class="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] rounded-xl shadow-sm transition">
+                <button onclick="openModal()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] rounded-xl shadow-sm transition shrink-0">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span>Přidat kus</span>
                 </button>
@@ -95,79 +132,79 @@
     </header>
 
     <!-- Hlavní obsah -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-8 space-y-5 sm:space-y-6">
 
         <!-- Dashboard - Klíčové statistiky -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <!-- Karta 1: % kusů s polyesterem -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                <div class="flex items-start justify-between">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-1">
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Kusy s polyesterem</p>
-                        <h2 id="stat-poly-items-pct" class="text-3xl font-extrabold text-rose-600 mt-1">0 %</h2>
+                        <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Kusy s polyesterem</p>
+                        <h2 id="stat-poly-items-pct" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1">0 %</h2>
                     </div>
-                    <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                        <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="alert-circle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                     </div>
                 </div>
-                <div class="mt-4">
+                <div class="mt-3 sm:mt-4">
                     <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                         <div id="bar-poly-items" class="bg-rose-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
                     </div>
-                    <p id="stat-poly-items-sub" class="text-xs text-slate-500 mt-2">0 z 0 aktivních kusů obsahuje PES</p>
+                    <p id="stat-poly-items-sub" class="text-[11px] sm:text-xs text-slate-500 mt-2">0 z 0 aktivních kusů obsahuje PES</p>
                 </div>
             </div>
 
             <!-- Karta 2: Průměrný obsah polyesteru v 1 kusu -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                <div class="flex items-start justify-between">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-1">
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Průměr PES v 1 kusu</p>
-                        <h2 id="stat-avg-poly" class="text-3xl font-extrabold text-amber-600 mt-1">0 %</h2>
+                        <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Průměr PES v 1 kusu</p>
+                        <h2 id="stat-avg-poly" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0 %</h2>
                     </div>
-                    <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                        <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="pie-chart" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                     </div>
                 </div>
-                <div class="mt-4">
+                <div class="mt-3 sm:mt-4">
                     <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                         <div id="bar-avg-poly" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
                     </div>
-                    <p class="text-xs text-slate-500 mt-2">Cíl: postupně stlačit až na 0 %</p>
+                    <p class="text-[11px] sm:text-xs text-slate-500 mt-2">Cíl: postupně stlačit až na 0 %</p>
                 </div>
             </div>
 
             <!-- Karta 3: Organická bavlna -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                <div class="flex items-start justify-between">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-1">
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Organická bavlna</p>
-                        <h2 id="stat-avg-org" class="text-3xl font-extrabold text-emerald-600 mt-1">0 %</h2>
+                        <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Organická bavlna</p>
+                        <h2 id="stat-avg-org" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0 %</h2>
                     </div>
-                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                        <i data-lucide="sprout" class="w-5 h-5"></i>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="sprout" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                     </div>
                 </div>
-                <div class="mt-4">
+                <div class="mt-3 sm:mt-4">
                     <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                         <div id="bar-avg-org" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
                     </div>
-                    <p id="stat-org-sub" class="text-xs text-slate-500 mt-2">Průměrný podíl bio bavlny v šatníku</p>
+                    <p id="stat-org-sub" class="text-[11px] sm:text-xs text-slate-500 mt-2">Průměrný podíl bio bavlny v šatníku</p>
                 </div>
             </div>
 
             <!-- Karta 4: Čisté kusy & Vyřazeno -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                <div class="flex items-start justify-between">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-1">
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wider text-slate-400">100% bez polyesteru</p>
-                        <h2 id="stat-clean-count" class="text-3xl font-extrabold text-teal-700 mt-1">0 ks</h2>
+                        <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">100% bez polyesteru</p>
+                        <h2 id="stat-clean-count" class="text-2xl sm:text-3xl font-extrabold text-teal-700 mt-1">0 ks</h2>
                     </div>
-                    <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
-                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="shield-check" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                     </div>
                 </div>
-                <div class="mt-4 flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+                <div class="mt-3 sm:mt-4 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 pt-2 border-t border-slate-100">
                     <span>Aktivní: <strong id="stat-total-active" class="text-slate-700">0</strong> ks</span>
                     <span>Vyřazeno: <strong id="stat-total-retired" class="text-slate-700">0</strong> ks</span>
                 </div>
@@ -175,10 +212,10 @@
         </section>
 
         <!-- Celkové složení šatníku (vizuální pruh) -->
-        <section class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <section class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <h3 class="text-sm font-semibold text-slate-800">Celkové materiálové složení aktivního šatníku</h3>
-                <span id="wardrobe-health-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Zatím prázdný šatník</span>
+                <h3 class="text-xs sm:text-sm font-semibold text-slate-800">Celkové materiálové složení aktivního šatníku</h3>
+                <span id="wardrobe-health-badge" class="text-[11px] sm:text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Zatím prázdný šatník</span>
             </div>
             <!-- Skládaný pruh -->
             <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden flex">
@@ -188,7 +225,7 @@
                 <div id="comp-bar-poly" class="bg-rose-500 h-full transition-all duration-500" style="width: 0%" title="Polyester"></div>
             </div>
             <!-- Legenda -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 mt-3 text-xs">
                 <div class="flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
                     <span class="text-slate-600">Organická bavlna: <strong id="legend-org" class="text-slate-900">0 %</strong></span>
@@ -209,26 +246,26 @@
         </section>
 
         <!-- Ovládací panel: Záložky, vyhledávání, filtry, řazení -->
-        <section class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <section class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5 sm:space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
                 <!-- Záložky Aktivní vs Vyřazené -->
-                <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start">
-                    <button id="tab-active" onclick="setStatusFilter('active')" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">
+                <div class="grid grid-cols-2 sm:inline-flex p-1 bg-slate-100 rounded-xl w-full sm:w-auto self-start">
+                    <button id="tab-active" onclick="setStatusFilter('active')" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition">
                         Aktivní šatník (<span id="count-tab-active">0</span>)
                     </button>
-                    <button id="tab-retired" onclick="setStatusFilter('retired')" class="px-4 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition">
+                    <button id="tab-retired" onclick="setStatusFilter('retired')" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition">
                         Vyřazené (<span id="count-tab-retired">0</span>)
                     </button>
                 </div>
 
                 <!-- Vyhledávání a řazení -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <div class="relative flex-1 sm:flex-initial sm:w-64">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+                    <div class="relative flex-1 sm:w-64">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="search-input" oninput="renderItems()" placeholder="Hledat kus, značku, poznámku..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                        <input type="text" id="search-input" oninput="renderItems()" placeholder="Hledat kus, značku, poznámku..." class="w-full pl-9 pr-3 py-2.5 sm:py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
                     </div>
 
-                    <select id="sort-select" onchange="renderItems()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <select id="sort-select" onchange="renderItems()" class="px-3 py-2.5 sm:py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                         <option value="poly-desc">Nejvíce polyesteru ↓</option>
                         <option value="poly-asc">Nejméně polyesteru ↑</option>
                         <option value="org-desc">Nejvíce bio bavlny ↓</option>
@@ -239,9 +276,9 @@
             </div>
 
             <!-- Rychlé filtry podle kategorie, značky a složení -->
-            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-                <span class="text-xs font-medium text-slate-400 mr-1">Filtr:</span>
-                <select id="category-filter" onchange="renderItems()" class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
+                <span class="text-xs font-medium text-slate-400 mr-0.5 w-full sm:w-auto">Filtr:</span>
+                <select id="category-filter" onchange="renderItems()" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     <option value="all">Všechny kategorie</option>
                     <option value="Trička a topy">Trička a topy</option>
                     <option value="Mikiny a svetry">Mikiny a svetry</option>
@@ -257,35 +294,35 @@
                 </select>
 
                 <!-- Filtr podle firmy / značky -->
-                <select id="brand-filter" onchange="renderItems()" class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <select id="brand-filter" onchange="renderItems()" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     <option value="all">Všechny značky (0)</option>
                 </select>
 
-                <button onclick="toggleQuickFilter('hasPoly')" id="qf-hasPoly" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+                <button onclick="toggleQuickFilter('hasPoly')" id="qf-hasPoly" class="px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
                     🔴 Obsahuje polyester
                 </button>
-                <button onclick="toggleQuickFilter('noPoly')" id="qf-noPoly" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+                <button onclick="toggleQuickFilter('noPoly')" id="qf-noPoly" class="px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
                     🛡️ 0 % polyesteru
                 </button>
-                <button onclick="toggleQuickFilter('hasOrg')" id="qf-hasOrg" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+                <button onclick="toggleQuickFilter('hasOrg')" id="qf-hasOrg" class="px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
                     🌿 Obsahuje bio bavlnu
                 </button>
             </div>
         </section>
 
         <!-- Seznam oblečení -->
-        <section id="items-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <section id="items-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
             <!-- Položky se vykreslí dynamicky pomocí JS -->
         </section>
 
         <!-- Prázdný stav -->
-        <div id="empty-state" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+        <div id="empty-state" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 sm:p-10 text-center">
             <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
                 <i data-lucide="shirt" class="w-6 h-6"></i>
             </div>
             <h3 class="text-base font-semibold text-slate-800">Žádné oblečení k zobrazení</h3>
             <p id="empty-state-text" class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Začni tím, že přidáš první kousek ze svého šatníku a zkontroluješ jeho štítek se složením.</p>
-            <button onclick="openModal()" class="mt-4 inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition">
+            <button onclick="openModal()" class="mt-4 inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition">
                 <i data-lucide="plus" class="w-4 h-4"></i>
                 Přidat první kus
             </button>
@@ -293,25 +330,26 @@
     </main>
 
     <!-- Patička -->
-    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-slate-200/60 mt-8">
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2.5 border-t border-slate-200/60 mt-8">
         <span>Data se ukládají automaticky přímo ve tvém prohlížeči.</span>
         <div class="flex flex-wrap items-center justify-center gap-4">
+            <button onclick="triggerInstallPrompt()" class="text-slate-400 hover:text-slate-600 underline transition">Nainstalovat v Chromu</button>
             <button onclick="openTutorialModal()" class="text-slate-400 hover:text-slate-600 underline transition">Spustit průvodce</button>
-            <button onclick="resetDemoData()" class="text-slate-400 hover:text-slate-600 underline transition">Nahrát ukázková data pro vyzkoušení</button>
+            <button onclick="resetDemoData()" class="text-slate-400 hover:text-slate-600 underline transition">Nahrát ukázková data</button>
         </div>
     </footer>
 
     <!-- Modální okno: Přidat / Upravit kus oblečení -->
-    <div id="item-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-        <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92vh] flex flex-col">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                <h2 id="modal-title" class="text-lg font-bold text-slate-900">Přidat kus oblečení</h2>
+    <div id="item-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92vh] flex flex-col">
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h2 id="modal-title" class="text-base sm:text-lg font-bold text-slate-900">Přidat kus oblečení</h2>
                 <button onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <form id="item-form" onsubmit="saveItem(event)" class="p-6 space-y-4 overflow-y-auto">
+            <form id="item-form" onsubmit="saveItem(event)" class="p-5 sm:p-6 space-y-4 overflow-y-auto">
                 <input type="hidden" id="item-id">
 
                 <div>
@@ -352,10 +390,10 @@
 
                     <!-- Rychlé předvolby -->
                     <div class="flex flex-wrap gap-1.5">
-                        <button type="button" onclick="applyPreset(0, 100, 0, 0)" class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-800 font-medium transition">100% Bio bavlna</button>
-                        <button type="button" onclick="applyPreset(0, 0, 100, 0)" class="text-[11px] px-2.5 py-1 rounded-lg bg-sky-100/80 hover:bg-sky-200/80 text-sky-800 font-medium transition">100% Bavlna</button>
-                        <button type="button" onclick="applyPreset(20, 80, 0, 0)" class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-100/80 hover:bg-amber-200/80 text-amber-800 font-medium transition">80% Bio / 20% PES</button>
-                        <button type="button" onclick="applyPreset(100, 0, 0, 0)" class="text-[11px] px-2.5 py-1 rounded-lg bg-rose-100/80 hover:bg-rose-200/80 text-rose-800 font-medium transition">100% Polyester</button>
+                        <button type="button" onclick="applyPreset(0, 100, 0, 0)" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-800 font-medium transition">100% Bio bavlna</button>
+                        <button type="button" onclick="applyPreset(0, 0, 100, 0)" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-sky-100/80 hover:bg-sky-200/80 text-sky-800 font-medium transition">100% Bavlna</button>
+                        <button type="button" onclick="applyPreset(20, 80, 0, 0)" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-amber-100/80 hover:bg-amber-200/80 text-amber-800 font-medium transition">80% Bio / 20% PES</button>
+                        <button type="button" onclick="applyPreset(100, 0, 0, 0)" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-rose-100/80 hover:bg-rose-200/80 text-rose-800 font-medium transition">100% Polyester</button>
                     </div>
 
                     <!-- 1. Polyester -->
@@ -414,7 +452,7 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Poznámka (volitelné)</label>
-                    <input type="text" id="item-note" placeholder="např. Kupováno 2023, podšívka je z polyesteru..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                    <input type="text" id="item-note" placeholder="např. Kupováno 2023, podšívka je z polyesteru..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
                 </div>
 
                 <div class="pt-2 flex items-center justify-end gap-2">
@@ -426,9 +464,9 @@
     </div>
 
     <!-- Modální okno: Generátor fitu bez polyesteru -->
-    <div id="fit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-        <div class="bg-white w-full max-w-xl rounded-2xl shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92vh] flex flex-col">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-teal-50/70 to-emerald-50/70">
+    <div id="fit-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-xl rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92vh] flex flex-col">
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-teal-50/70 to-emerald-50/70">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-xs">
                         <i data-lucide="sparkles" class="w-4 h-4"></i>
@@ -443,9 +481,9 @@
                 </button>
             </div>
 
-            <div class="p-6 space-y-4 overflow-y-auto">
+            <div class="p-5 sm:p-6 space-y-4 overflow-y-auto">
                 <!-- Souhrnný stav vygenerovaného outfitu -->
-                <div id="fit-summary" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-xs">
+                <div id="fit-summary" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <!-- Dynamicky doplněno v JS -->
                 </div>
 
@@ -459,8 +497,8 @@
                 </p>
             </div>
 
-            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
-                <button type="button" onclick="closeFitModal()" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-200/70 rounded-xl transition">Zavřít</button>
+            <div class="px-5 sm:px-6 py-4 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+                <button type="button" onclick="closeFitModal()" class="px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-200/70 rounded-xl transition">Zavřít</button>
                 <button type="button" onclick="generateFit()" class="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 active:scale-[0.99] rounded-xl shadow-sm transition">
                     <i data-lucide="shuffle" class="w-4 h-4"></i>
                     <span>Zamíchat nový fit</span>
@@ -470,9 +508,9 @@
     </div>
 
     <!-- Modální okno: Úvodní tutoriál při prvním spuštění -->
-    <div id="tutorial-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-xs">
-        <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92vh] flex flex-col">
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-emerald-50/80 to-teal-50/80">
+    <div id="tutorial-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/55 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92vh] flex flex-col">
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-emerald-50/80 to-teal-50/80">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
                         <i data-lucide="compass" class="w-4 h-4"></i>
@@ -493,12 +531,12 @@
             </div>
 
             <!-- Obsah aktuálního kroku -->
-            <div id="tutorial-body" class="p-6 space-y-4 overflow-y-auto">
+            <div id="tutorial-body" class="p-5 sm:p-6 space-y-4 overflow-y-auto">
                 <!-- Dynamicky doplněno v JS -->
             </div>
 
             <!-- Ovládání kroků -->
-            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+            <div class="px-5 sm:px-6 py-4 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
                 <button type="button" onclick="dismissTutorial()" class="px-3.5 py-2 text-xs font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-200/60 rounded-xl transition">Přeskočit</button>
                 <div class="flex items-center gap-2">
                     <button type="button" id="tutorial-prev-btn" onclick="prevTutorialStep()" class="px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-xl transition">Zpět</button>
@@ -507,6 +545,38 @@
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modální okno: Nápověda pro instalaci přes Chrome na mobilu -->
+    <div id="install-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/55 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92vh] flex flex-col">
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50/70">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                        <i data-lucide="smartphone" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 leading-tight">Instalace na plochu mobilu</h2>
+                        <p class="text-xs text-slate-500">Spouštění jako samostatná aplikace</p>
+                    </div>
+                </div>
+                <button onclick="closeInstallModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-white/80 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6 space-y-3 text-xs sm:text-sm text-slate-600">
+                <p>V prohlížeči <strong class="text-slate-800">Google Chrome</strong> na Androidu si aplikaci snadno přidáš na plochu:</p>
+                <ol class="list-decimal list-inside space-y-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 text-xs text-slate-700">
+                    <li>Otevři stránku v <strong class="text-slate-900">Chrome</strong> přes HTTPS (např. na svém GitHub Pages).</li>
+                    <li>Klepni na ikonu <strong class="text-slate-900">tří teček (⋮)</strong> v pravém horním rohu.</li>
+                    <li>Vyber <strong class="text-slate-900">„Přidat na plochu“</strong> nebo <strong class="text-slate-900">„Nainstalovat aplikaci“</strong> a potvrď.</li>
+                </ol>
+                <p class="text-xs text-slate-500">Na iPhonu v Safari stačí klepnout na <strong class="text-slate-700">Sdílet</strong> a zvolit <strong class="text-slate-700">„Přidat na plochu“</strong>.</p>
+            </div>
+            <div class="px-5 sm:px-6 py-3.5 border-t border-slate-100 bg-slate-50/70 flex justify-end">
+                <button type="button" onclick="closeInstallModal()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition">Rozumím</button>
             </div>
         </div>
     </div>
@@ -533,6 +603,58 @@
             hasOrg: false
         };
         let tutorialStep = 0;
+        let deferredInstallPrompt = null;
+
+        // Zachycení události instalace PWA v Chromu
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            updateInstallButtonUI();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            updateInstallButtonUI();
+            showToast('Aplikace Čistý Šatník byla nainstalována!');
+        });
+
+        function isStandaloneMode() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function updateInstallButtonUI() {
+            const installed = isStandaloneMode();
+            const mobileBtn = document.getElementById('mobile-install-btn');
+            if (installed && mobileBtn) {
+                mobileBtn.classList.add('hidden');
+            }
+        }
+
+        async function triggerInstallPrompt() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    showToast('Instalace zahájena...');
+                }
+                deferredInstallPrompt = null;
+                return;
+            }
+            openInstallModal();
+        }
+
+        function openInstallModal() {
+            const modal = document.getElementById('install-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeInstallModal() {
+            const modal = document.getElementById('install-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
 
         // KROKY ÚVODNÍHO TUTORIÁLU
         const tutorialSteps = [
@@ -569,11 +691,11 @@
                 ]
             },
             {
-                badge: 'Krok 3 · Zálohy mezi zařízeními',
-                title: 'Nezapomeň si občas stáhnout zálohu',
-                icon: 'download-cloud',
+                badge: 'Krok 3 · Zálohy a instalace na mobil',
+                title: 'Nainstaluj si aplikaci a zálohuj mezi zařízeními',
+                icon: 'smartphone',
                 iconStyle: 'bg-amber-100 text-amber-700',
-                description: 'Protože aplikace běží lokálně bez externího účtu, přes tlačítka „Zálohovat“ a „Obnovit“ si můžeš databázi kdykoli uložit jako JSON soubor nebo přenést třeba na mobil.',
+                description: 'Přes tlačítko „Nainstalovat“ nebo menu Chromu si aplikaci přidáš na plochu mobilu. Pro přenos mezi zařízeními pak stačí použít tlačítka „Zálohovat“ a „Obnovit“.',
                 points: [
                     'Pro rychlé osahání funkcí můžeš v patičce kdykoli nahrát ukázková data nebo si tohoto průvodce znovu otevřít.'
                 ]
@@ -587,6 +709,7 @@
                 seedInitialExamples();
             }
             updateAll();
+            updateInstallButtonUI();
             lucide.createIcons();
             checkFirstLaunchTutorial();
         });
@@ -923,11 +1046,11 @@
             const tabRetired = document.getElementById('tab-retired');
 
             if (status === 'active') {
-                tabActive.className = 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
-                tabRetired.className = 'px-4 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition';
+                tabActive.className = 'px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
+                tabRetired.className = 'px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition';
             } else {
-                tabRetired.className = 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
-                tabActive.className = 'px-4 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition';
+                tabRetired.className = 'px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
+                tabActive.className = 'px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 transition';
             }
             renderItems();
         }
@@ -949,11 +1072,11 @@
                 noPoly: 'bg-teal-50 border-teal-300 text-teal-700',
                 hasOrg: 'bg-emerald-50 border-emerald-300 text-emerald-700'
             };
-            const base = 'px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition';
+            const base = 'px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition';
 
             Object.keys(quickFilters).forEach(k => {
                 const btn = document.getElementById(`qf-${k}`);
-                btn.className = quickFilters[k] ? `px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${styles[k]}` : base;
+                btn.className = quickFilters[k] ? `px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border transition ${styles[k]}` : base;
             });
         }
 
@@ -1032,7 +1155,7 @@
             if (item.poly > 0) parts.push(`<span class="text-rose-600 font-semibold">${item.poly} % polyester</span>`);
 
             return `
-                <article class="bg-white rounded-2xl border ${item.retired ? 'border-slate-200 opacity-75' : 'border-slate-200/90'} p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between fade-in">
+                <article class="bg-white rounded-2xl border ${item.retired ? 'border-slate-200 opacity-75' : 'border-slate-200/90'} p-4 sm:p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between fade-in">
                     <div>
                         <div class="flex items-start justify-between gap-2">
                             <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md">${escapeHTML(item.category)}</span>
@@ -1060,16 +1183,16 @@
 
                     <!-- Akční tlačítka -->
                     <div class="flex items-center justify-between pt-3.5 mt-4 border-t border-slate-100">
-                        <button onclick="toggleRetire('${item.id}')" class="inline-flex items-center gap-1.5 text-xs font-semibold ${item.retired ? 'text-emerald-600 hover:text-emerald-700' : 'text-amber-600 hover:text-amber-700'} transition">
+                        <button onclick="toggleRetire('${item.id}')" class="inline-flex items-center gap-1.5 py-1 text-xs font-semibold ${item.retired ? 'text-emerald-600 hover:text-emerald-700' : 'text-amber-600 hover:text-amber-700'} transition">
                             <i data-lucide="${item.retired ? 'rotate-ccw' : 'archive'}" class="w-3.5 h-3.5"></i>
                             <span>${item.retired ? 'Vrátit do šatníku' : 'Vyřadit kus'}</span>
                         </button>
 
                         <div class="flex items-center gap-1">
-                            <button onclick="editItem('${item.id}')" title="Upravit" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition">
+                            <button onclick="editItem('${item.id}')" title="Upravit" class="p-2 sm:p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition">
                                 <i data-lucide="pencil" class="w-4 h-4"></i>
                             </button>
-                            <button onclick="deleteItem('${item.id}')" title="Smazat natrvalo" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition">
+                            <button onclick="deleteItem('${item.id}')" title="Smazat natrvalo" class="p-2 sm:p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
