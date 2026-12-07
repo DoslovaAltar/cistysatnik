@@ -119,6 +119,9 @@
 
                 <!-- Mobilní primární akce přímo u hlavičky -->
                 <div class="flex sm:hidden items-center gap-1.5 shrink-0">
+                    <button onclick="shareApp()" title="Sdílet aplikaci" class="inline-flex items-center justify-center w-10 h-10 text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                    </button>
                     <button onclick="toggleTheme()" title="Přepnout tmavý/světlý režim" class="inline-flex items-center justify-center w-10 h-10 text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">
                         <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
                         <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
@@ -135,6 +138,11 @@
 
             <!-- Akční tlačítka (na mobilu přehledný vodorovný řádek, na desktopu vpravo) -->
             <div class="flex items-center gap-2 overflow-x-auto pb-0.5 sm:pb-0 no-scrollbar">
+                <!-- Sdílet aplikaci (desktop) -->
+                <button onclick="shareApp()" title="Sdílet aplikaci" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition shrink-0">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span>Sdílet</span>
+                </button>
                 <!-- Přepínač tmavého režimu (desktop) -->
                 <button onclick="toggleTheme()" title="Přepnout tmavý/světlý režim" class="hidden sm:inline-flex items-center justify-center p-2.5 text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition shrink-0">
                     <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
@@ -626,24 +634,11 @@
         const STORAGE_KEY = 'cisty_satnik_db_v1';
         const TUTORIAL_SEEN_KEY = 'cisty_satnik_tutorial_seen_v1';
         const THEME_KEY = 'cisty_satnik_theme_v1';
+        const APP_SHARE_URL = 'https://doslovaaltar.github.io/cistysatnik/';
 
-        // Přepínání tmavého / světlého režimu
-        function toggleTheme() {
-            const isDark = document.documentElement.classList.toggle('dark');
-            try {
-                localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-            } catch (e) {}
-            const themeMeta = document.querySelector('meta[name="theme-color"]');
-            if (themeMeta) {
-                themeMeta.setAttribute('content', isDark ? '#0f172a' : '#059669');
-            }
-            lucide.createIcons();
-            showToast(isDark ? 'Tmavý režim zapnut.' : 'Světlý režim zapnut.');
-        }
-
-        // Stav aplikace
+        // Globální stav aplikace
         let wardrobe = [];
-        let statusFilter = 'active'; // 'active' nebo 'retired'
+        let statusFilter = 'active';
         let quickFilters = {
             hasPoly: false,
             noPoly: false,
@@ -652,69 +647,75 @@
         let tutorialStep = 0;
         let deferredInstallPrompt = null;
 
-        // Sestavení PWA manifestu s přesnou absolutní cestou k logo.png pro bezproblémovou instalaci v Chromu
-        (function setupDynamicManifest() {
-            try {
-                const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
-                if (!isHttp) return;
-
-                const iconUrl = new URL('logo.png', window.location.href).href;
-                const startUrl = new URL('./', window.location.href).href;
-                const manifest = {
-                    name: 'Čistý Šatník',
-                    short_name: 'Čistý Šatník',
-                    description: 'Evidence materiálů, polyesteru a organické bavlny v šatníku.',
-                    start_url: startUrl,
-                    scope: startUrl,
-                    display: 'standalone',
-                    background_color: '#f8fafc',
-                    theme_color: '#059669',
-                    icons: [
-                        {
-                            src: iconUrl,
-                            sizes: '192x192',
-                            type: 'image/png',
-                            purpose: 'any maskable'
-                        },
-                        {
-                            src: iconUrl,
-                            sizes: '512x512',
-                            type: 'image/png',
-                            purpose: 'any maskable'
-                        }
-                    ]
-                };
-                const manifestLink = document.getElementById('pwa-manifest');
-                if (manifestLink) {
-                    manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-                }
-            } catch (e) {
-                console.warn('Dynamický manifest přeskočen:', e);
-            }
-        })();
-
-        // Zachycení události instalace PWA v Chromu
+        // Sledování PWA události pro instalaci v Chromu
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
             updateInstallButtonUI();
         });
 
-        window.addEventListener('appinstalled', () => {
-            deferredInstallPrompt = null;
-            updateInstallButtonUI();
-            showToast('Aplikace Čistý Šatník byla nainstalována!');
-        });
-
-        function isStandaloneMode() {
-            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        function updateInstallButtonUI() {
+            const btn = document.getElementById('mobile-install-btn');
+            if (!btn) return;
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+            if (isStandalone) {
+                btn.classList.add('hidden');
+            }
         }
 
-        function updateInstallButtonUI() {
-            const installed = isStandaloneMode();
-            const mobileBtn = document.getElementById('mobile-install-btn');
-            if (installed && mobileBtn) {
-                mobileBtn.classList.add('hidden');
+        // Přepínání tmavého a světlého režimu
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try {
+                localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            } catch (e) {}
+            lucide.createIcons();
+        }
+
+        // Sdílení aplikace (nativní menu na mobilu, kopírování odkazu na PC)
+        async function shareApp() {
+            const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && window.innerWidth < 768);
+
+            if (isMobile && navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'Čistý Šatník',
+                        text: 'Sleduj podíl polyesteru a organické bavlny ve svém šatníku:',
+                        url: APP_SHARE_URL
+                    });
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            copyTextToClipboard(APP_SHARE_URL);
+        }
+
+        function copyTextToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            tempInput.setAttribute('readonly', '');
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, text.length);
+
+            let copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch (e) {}
+            document.body.removeChild(tempInput);
+
+            if (copied) {
+                showToast('Odkaz zkopírován do schránky!');
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast('Odkaz zkopírován do schránky!'))
+                    .catch(() => showToast('Odkaz: ' + text));
+            } else {
+                showToast('Odkaz: ' + text);
             }
         }
 
